@@ -1,0 +1,190 @@
+import json
+import re
+from datetime import datetime, timezone, timedelta
+import requests
+from bs4 import BeautifulSoup
+
+# 한국 시간(KST) 기준 날짜
+KST = timezone(timedelta(hours=9))
+now = datetime.now(KST)
+date_str_space = f"{now.month}월 {now.day}일"
+date_str_tight = f"{now.month}월{now.day}일"
+
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+}
+
+MIN_COUNT = 3
+MAX_COUNT = 4
+
+
+def normalize_url(base_url, href):
+    if not href:
+        return ""
+    href = href.strip()
+    if href.startswith("http"):
+        return href
+    if href.startswith("//"):
+        return "https:" + href
+    base = "/".join(base_url.split("/")[:3])
+    return base + (href if href.startswith("/") else "/" + href)
+
+
+def clean_title(text):
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def fetch_safety_news():
+    sites = [
+        ("안전신문", "https://www.safetynews.co.kr/news/articleList.html?view_type=sm", "h4.titles a, div.list-titles a"),
+        ("안전저널", "https://www.anjunj.com/news/articleList.html?view_type=sm", "h4.titles a, div.list-titles a"),
+        ("한국건설안전뉴스", "http://www.allcsn.co.kr/news/view.html", "a[href*='news/view.html']"),
+        ("세이프티퍼스트뉴스", "https://www.safety1stnews.com/news/articleList.html?view_type=sm", "h4.titles a, div.list-titles a"),
+    ]
+    # allcsn 메인 목록 URL 보정
+    sites[2] = ("한국건설안전뉴스", "http://www.allcsn.co.kr/main/index.html", "a[href*='news/view.html']")
+
+    results = []
+    seen_titles = set()
+
+    for name, url, selector in sites:
+        if len(results) >= MAX_COUNT:
+            break
+        try:
+            res = requests.get(url, headers=HEADERS, timeout=12)
+            res.encoding = res.apparent_encoding or "utf-8"
+            soup = BeautifulSoup(res.text, "html.parser")
+            candidates = soup.select(selector)
+
+            # 매체당 1개씩 우선 배분하여 편중 방지
+            for a in candidates:
+                title = clean_title(a.get_text())
+                link = normalize_url(url, a.get("href"))
+                if len(title) < 12 or not link or "articleView" not in link and "view.html" not in link:
+                    continue
+                if title in seen_titles:
+                    continue
+                seen_titles.add(title)
+                results.append({"source": name, "title": title, "url": link})
+                break
+        except Exception as e:
+            print(f"[{name}] 수집 실패: {e}")
+
+    # 최소 3개 미만일 경우 안전신문/안전저널에서 추가 보충
+    if len(results) < MIN_COUNT:
+        for name, url, selector in sites[:2]:
+            if len(results) >= MIN_COUNT:
+                break
+            try:
+                res = requests.get(url, headers=HEADERS, timeout=12)
+                res.encoding = res.apparent_encoding or "utf-8"
+                soup = BeautifulSoup(res.text, "html.parser")
+                for a in soup.select(selector):
+                    if len(results) >= MIN_COUNT:
+                        break
+                    title = clean_title(a.get_text())
+                    link = normalize_url(url, a.get("href"))
+                    if len(title) < 12 or not link or title in seen_titles:
+                        continue
+                    seen_titles.add(title)
+                    results.append({"source": name, "title": title, "url": link})
+            except Exception:
+                pass
+
+    return results[:MAX_COUNT]
+
+
+def fetch_econ_news():
+    url = "https://finnews.kro.kr/"
+    include_keywords = [
+        # 국제/글로벌
+        "국제", "미국", "美", "중국", "中", "유럽", "글로벌", "관세", "반도체", "규제", "CES", "연준", "금리", "환율",
+        # 주식/증시
+        "나스닥", "코스피", "코스닥", "주식", "증시", "S&P", "다우", "상장", "실적", "삼성전자", "하이닉스", "엔비디아",
+        # 부동산
+        "부동산", "아파트", "분양", "주택", "전세", "매매", "재건축", "재개발", "청약", "집값", "GTX", "LH",
+        # 방산
+        "방산", "무기", "수출", "한화", "LIG", "KAI", "현대로템", "미사일", "전투기", "함정", "국방",
+    ]
+    exclude_keywords = [
+        "대통령", "국회", "민주당", "국민의힘", "탄핵", "선거", "의원", "여당", "야당", "특검", "공수처", "국무총리", "정쟁"
+    ]
+
+    primary = []
+    fallback = []
+    seen = set()
+
+    try:
+        res = requests.get(url, headers=HEADERS, timeout=12)
+        res.encoding = res.apparent_encoding or "utf-8"
+        soup = BeautifulSoup(res.text, "html.parser")
+
+        for a in soup.select("a"):
+            title = clean_title(a.get_text())
+            link = normalize_url(url, a.get("href"))
+            if len(title) < 12 or not link.startswith("http") or "finnews.kro.kr" in link:
+                continue
+            if title in seen:
+                continue
+            if any(ex in title for ex in exclude_keywords):
+                continue
+
+            seen.add(title)
+            item = {"source": "경제/부동산/방산", "title": title, "url": link}
+            if any(k in title for k in include_keywords):
+                primary.append(item)
+            else:
+                fallback.append(item)
+    except Exception as e:
+        print(f"[finnews] 수집 실패: {e}")
+
+    selected = primary[:MAX_COUNT]
+    # 핵심 키워드 기사가 3개 미만이면 비정치 일반 기사로 최소 3개만 보충
+    if len(selected) < MIN_COUNT:
+        for item in fallback:
+            if len(selected) >= MIN_COUNT:
+                break
+            selected.append(item)
+
+    return selected[:MAX_COUNT]
+
+
+def build_text(safety, econ):
+    lines = [f"🔒 {date_str_space} 안전 관련 주요 뉴스", ""]
+    for item in safety:
+        lines.append(f"✅{item['title']}")
+        lines.append(f"{item['url']}")
+        lines.append("")
+
+    lines.append(f"💰 {date_str_tight} 경제 및 부동산, 시사 관련 주요 뉴스")
+    lines.append("")
+    for item in econ:
+        lines.append(f"✅{item['title']}")
+        lines.append(f"{item['url']}")
+        lines.append("")
+
+    return "\n".join(lines).strip()
+
+
+def main():
+    safety = fetch_safety_news()
+    econ = fetch_econ_news()
+    formatted_text = build_text(safety, econ)
+
+    payload = {
+        "updated_at": now.strftime("%Y-%m-%d %H:%M KST"),
+        "date_label": date_str_space,
+        "safety": safety,
+        "econ": econ,
+        "formatted_text": formatted_text,
+    }
+
+    with open("data.json", "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+
+    print("업데이트 완료:\n")
+    print(formatted_text)
+
+
+if __name__ == "__main__":
+    main()
