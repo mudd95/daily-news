@@ -1,9 +1,14 @@
 import json
 import os
 import re
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 import requests
 from bs4 import BeautifulSoup
+import urllib3
+
+# SSL 경고 메시지 숨김
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 # 한국 시간(KST) 기준 날짜
 KST = timezone(timedelta(hours=9))
@@ -32,7 +37,6 @@ def load_history():
 
 
 def save_history(urls_set):
-    # 최근 500개까지만 유지해서 파일이 너무 커지지 않게 관리
     urls_list = list(urls_set)[-500:]
     with open(HISTORY_FILE, "w", encoding="utf-8") as f:
         json.dump({"urls": urls_list}, f, ensure_ascii=False, indent=2)
@@ -65,7 +69,7 @@ def fetch_safety_news(history_urls):
     results = []
     seen_titles = set()
 
-    # 1차: 매체당 1개씩 골고루 (이미 공유한 history_urls 제외)
+    # 1차: 매체당 1개씩 골고루
     for name, url, selector in sites:
         if len(results) >= MAX_COUNT:
             break
@@ -90,7 +94,7 @@ def fetch_safety_news(history_urls):
         except Exception as e:
             print(f"[{name}] 수집 실패: {e}")
 
-    # 2차: 최소 3개 미만이면 전체 매체에서 미공유 기사 추가 보충
+    # 2차: 최소 3개 미만이면 미공유 기사 추가 보충
     if len(results) < MIN_COUNT:
         for name, url, selector in sites:
             if len(results) >= MIN_COUNT:
@@ -119,7 +123,6 @@ def fetch_safety_news(history_urls):
 
 
 def fetch_econ_news(history_urls):
-    url = "https://finnews.kro.kr/"
     include_keywords = [
         "국제", "미국", "美", "중국", "中", "유럽", "글로벌", "관세", "반도체", "규제", "CES", "연준", "금리", "환율",
         "나스닥", "코스피", "코스닥", "주식", "증시", "S&P", "다우", "상장", "실적", "삼성전자", "하이닉스", "엔비디아",
@@ -134,31 +137,58 @@ def fetch_econ_news(history_urls):
     fallback = []
     seen = set()
 
+    # 1순위: finnews.kro.kr 시도
     try:
-        res = requests.get(url, headers=HEADERS, timeout=15, verify=False)
+        res = requests.get("https://finnews.kro.kr/", headers=HEADERS, timeout=12, verify=False)
         res.encoding = res.apparent_encoding or "utf-8"
         soup = BeautifulSoup(res.text, "html.parser")
-
         for a in soup.select("a"):
             title = clean_title(a.get_text())
-            link = normalize_url(url, a.get("href"))
-            if len(title) < 10 or not link.startswith("http"):
-                continue
-            if "finnews.kro.kr" in link:
+            link = normalize_url("https://finnews.kro.kr/", a.get("href"))
+            if len(title) < 12 or not link.startswith("http"):
                 continue
             if link in history_urls or title in seen:
                 continue
             if any(ex in title for ex in exclude_keywords):
                 continue
-
             seen.add(title)
-            item = {"source": "경제/부동산/방산", "title": title, "url": link}
+            item = {"source": "finnews", "title": title, "url": link}
             if any(k in title for k in include_keywords):
                 primary.append(item)
             else:
                 fallback.append(item)
     except Exception as e:
         print(f"[finnews] 수집 실패: {e}")
+
+    # 2순위: finnews 결과가 부족할 경우 한국경제/매일경제 RSS 피드에서 보충
+    if len(primary) + len(fallback) < MIN_COUNT:
+        rss_feeds = [
+            ("한국경제 경제", "https://www.hankyung.com/feed/economy"),
+            ("한국경제 부동산", "https://www.hankyung.com/feed/realestate"),
+            ("매일경제 경제", "https://www.mk.co.kr/rss/30100041/"),
+            ("매일경제 부동산", "https://www.mk.co.kr/rss/50300009/"),
+        ]
+        for source_name, rss_url in rss_feeds:
+            try:
+                res = requests.get(rss_url, headers=HEADERS, timeout=12)
+                root = ET.fromstring(res.content)
+                for elem in root.findall(".//item"):
+                    title = clean_title(elem.findtext("title") or "")
+                    link = (elem.findtext("link") or "").strip()
+                    if len(title) < 10 or not link.startswith("http"):
+                        continue
+                    if link in history_urls or title in seen:
+                        continue
+                    if any(ex in title for ex in exclude_keywords):
+                        continue
+                    seen.add(title)
+                    item = {"source": source_name, "title": title, "url": link}
+                    if any(k in title for k in include_keywords):
+                        primary.append(item)
+                    else:
+                        fallback.append(item)
+            except Exception as e:
+                print(f"[{source_name}] RSS 수집 실패: {e}")
 
     selected = primary[:MAX_COUNT]
     if len(selected) < MIN_COUNT:
@@ -193,7 +223,6 @@ def main():
     safety = fetch_safety_news(history_urls)
     econ = fetch_econ_news(history_urls)
 
-    # 이번에 뽑은 기사 URL들을 history에 기록
     for item in safety + econ:
         history_urls.add(item["url"])
     save_history(history_urls)
