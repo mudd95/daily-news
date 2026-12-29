@@ -3,110 +3,391 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>일일 안전·경제 뉴스 스크랩</title>
+  <title>일일 안전·경제 뉴스 브리핑</title>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-hover: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
       --accent: #2563eb;
-      --border: #e5e7eb;
+      --accent-hover: #1d4ed8;
+      --safety-badge-bg: #dbeafe;
+      --safety-badge-text: #1e40af;
+      --econ-badge-bg: #dcfce7;
+      --econ-badge-text: #166534;
+      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
     }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-hover: #273449;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --safety-badge-bg: rgba(59, 130, 246, 0.2);
+      --safety-badge-text: #93c5fd;
+      --econ-badge-bg: rgba(34, 197, 94, 0.2);
+      --econ-badge-text: #86efac;
+      --shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.4);
+    }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 24px 16px;
+      padding: 32px 16px 64px;
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.5;
+      transition: background 0.25s ease, color 0.25s ease;
     }
+
     .container {
-      max-width: 720px;
+      max-width: 780px;
       margin: 0 auto;
     }
+
+    /* 헤더 영역 */
     .header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 16px;
+      margin-bottom: 28px;
     }
-    h1 {
-      font-size: 1.25rem;
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .brand h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
       margin: 0;
+      letter-spacing: -0.02em;
     }
     .meta {
       font-size: 0.85rem;
       color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
-    .btn-copy {
-      background: var(--accent);
-      color: #fff;
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
       border: none;
-      padding: 10px 16px;
-      border-radius: 8px;
+      border-radius: 10px;
       font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
     }
-    .btn-copy:hover { opacity: 0.9; }
-    .card {
-      background: var(--card);
+    .btn-theme {
+      background: var(--surface);
+      color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-      white-space: pre-wrap;
-      word-break: break-all;
-      font-size: 0.95rem;
+      padding: 10px 12px;
+      font-size: 1rem;
     }
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #111827;
+    .btn-theme:hover { background: var(--surface-hover); }
+    .btn-copy {
+      background: var(--accent);
       color: #fff;
       padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-      pointer-events: none;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.3);
     }
-    .toast.show { opacity: 1; }
+    .btn-copy:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+    .btn-copy:active { transform: translateY(0); }
+
+    /* 섹션 카드 */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+    }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .badge-safety {
+      background: var(--safety-badge-bg);
+      color: var(--safety-badge-text);
+    }
+    .badge-econ {
+      background: var(--econ-badge-bg);
+      color: var(--econ-badge-text);
+    }
+
+    /* 뉴스 리스트 */
+    .news-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .news-item {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: var(--bg);
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 14px 16px;
+      transition: all 0.2s ease;
+    }
+    .news-item:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+      transform: translateX(3px);
+    }
+    .news-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      margin: 0 0 6px 0;
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .news-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      gap: 8px;
+    }
+    .news-source {
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .news-url {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 70%;
+    }
+
+    /* 원본 텍스트 미리보기 토글 */
+    .raw-toggle {
+      display: flex;
+      justify-content: center;
+      margin-top: 8px;
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      font-size: 0.82rem;
+    }
+    .btn-outline:hover {
+      color: var(--text);
+      border-color: var(--muted);
+    }
+    .raw-box {
+      display: none;
+      margin-top: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .raw-box.open { display: block; }
+
+    /* 토스트 알림 */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .empty {
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 16px 0;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
-      <div>
-        <h1>일일 뉴스 스크랩</h1>
-        <div class="meta" id="updatedAt">불러오는 중...</div>
+      <div class="brand">
+        <h1>일일 뉴스 브리핑</h1>
+        <div class="meta">
+          <span class="dot"></span>
+          <span id="updatedAt">불러오는 중...</span>
+        </div>
       </div>
-      <button class="btn-copy" onclick="copyAll()">양식 그대로 전체 복사</button>
+      <div class="actions">
+        <button class="btn btn-theme" id="themeBtn" onclick="toggleTheme()" title="다크모드 전환">🌙</button>
+        <button class="btn btn-copy" onclick="copyAll()">📋 양식 그대로 복사</button>
+      </div>
     </div>
-    <div class="card" id="newsContent">데이터를 불러오고 있습니다...</div>
+
+    <!-- 안전 뉴스 섹션 -->
+    <div class="section">
+      <div class="section-header">
+        <h2 class="section-title">🔒 <span id="safetyTitle">안전 관련 주요 뉴스</span></h2>
+        <span class="badge badge-safety" id="safetyCount">0건</span>
+      </div>
+      <div class="news-list" id="safetyList">
+        <div class="empty">데이터를 불러오고 있습니다...</div>
+      </div>
+    </div>
+
+    <!-- 경제 뉴스 섹션 -->
+    <div class="section">
+      <div class="section-header">
+        <h2 class="section-title">💰 <span id="econTitle">경제 및 부동산, 시사 주요 뉴스</span></h2>
+        <span class="badge badge-econ" id="econCount">0건</span>
+      </div>
+      <div class="news-list" id="econList">
+        <div class="empty">데이터를 불러오고 있습니다...</div>
+      </div>
+    </div>
+
+    <div class="raw-toggle">
+      <button class="btn btn-outline" onclick="toggleRaw()">공유용 원본 텍스트 미리보기</button>
+    </div>
+    <div class="raw-box" id="rawBox"></div>
   </div>
-  <div class="toast" id="toast">클립보드에 복사되었습니다!</div>
+
+  <div class="toast" id="toast">클립보드에 양식 그대로 복사되었습니다!</div>
 
   <script>
     let rawText = "";
+
+    // 다크모드 초기화
+    function initTheme() {
+      const saved = localStorage.getItem("news-theme");
+      if (saved === "dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.setAttribute("data-theme", "dark");
+        document.getElementById("themeBtn").textContent = "☀️";
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      if (isDark) {
+        document.documentElement.removeAttribute("data-theme");
+        localStorage.setItem("news-theme", "light");
+        document.getElementById("themeBtn").textContent = "🌙";
+      } else {
+        document.documentElement.setAttribute("data-theme", "dark");
+        localStorage.setItem("news-theme", "dark");
+        document.getElementById("themeBtn").textContent = "☀️";
+      }
+    }
+
+    function toggleRaw() {
+      document.getElementById("rawBox").classList.toggle("open");
+    }
+
+    function renderList(containerId, items) {
+      const el = document.getElementById(containerId);
+      if (!items || items.length === 0) {
+        el.innerHTML = `<div class="empty">수집된 기사가 없습니다.</div>`;
+        return;
+      }
+      el.innerHTML = items.map(item => `
+        <a class="news-item" href="${item.url}" target="_blank" rel="noopener noreferrer">
+          <div class="news-title">${item.title}</div>
+          <div class="news-footer">
+            <span class="news-source">${item.source || "뉴스"}</span>
+            <span class="news-url">${item.url}</span>
+          </div>
+        </a>
+      `).join("");
+    }
 
     async function loadNews() {
       try {
         const res = await fetch("./data.json?t=" + Date.now());
         if (!res.ok) throw new Error("data.json 없음");
         const data = await res.json();
+
         rawText = data.formatted_text || "";
-        document.getElementById("updatedAt").textContent = "최근 업데이트: " + data.updated_at;
-        document.getElementById("newsContent").textContent = rawText;
+        document.getElementById("updatedAt").textContent = "최근 업데이트: " + (data.updated_at || "");
+        if (data.date_label) {
+          document.getElementById("safetyTitle").textContent = `${data.date_label} 안전 관련 주요 뉴스`;
+          document.getElementById("econTitle").textContent = `${data.date_label.replace(" ", "")} 경제 및 부동산, 시사 주요 뉴스`;
+        }
+
+        const safety = data.safety || [];
+        const econ = data.econ || [];
+        document.getElementById("safetyCount").textContent = `${safety.length}건`;
+        document.getElementById("econCount").textContent = `${econ.length}건`;
+
+        renderList("safetyList", safety);
+        renderList("econList", econ);
+        document.getElementById("rawBox").textContent = rawText;
       } catch (err) {
         document.getElementById("updatedAt").textContent = "업데이트 대기 중";
-        document.getElementById("newsContent").textContent = "아직 생성된 뉴스 데이터가 없습니다. GitHub Actions를 실행해 주세요.";
+        document.getElementById("safetyList").innerHTML = `<div class="empty">데이터를 불러오지 못했습니다.</div>`;
+        document.getElementById("econList").innerHTML = `<div class="empty">데이터를 불러오지 못했습니다.</div>`;
       }
     }
 
@@ -115,10 +396,11 @@
       navigator.clipboard.writeText(rawText).then(() => {
         const toast = document.getElementById("toast");
         toast.classList.add("show");
-        setTimeout(() => toast.classList.remove("show"), 1800);
+        setTimeout(() => toast.classList.remove("show"), 2000);
       });
     }
 
+    initTheme();
     loadNews();
   </script>
 </body>
