@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-31 18:43 KST",
-  "date_label": "12월 31일",
+  "updated_at": "2027-01-01 18:41 KST",
+  "date_label": "1월 1일",
   "safety": [
     {
       "source": "안전신문",
@@ -21,24 +21,24 @@
   "econ": [
     {
       "source": "매일경제 경제",
-      "title": "'전세의 월세화' 가속 … 서울 오피스텔 가격은 나홀로 상승",
-      "url": "https://www.mk.co.kr/news/economy/12247199"
+      "title": "작년 수출 1조1931억달러 '세계 4강'",
+      "url": "https://www.mk.co.kr/news/economy/12247849"
+    },
+    {
+      "source": "매일경제 경제",
+      "title": "한국 올해 수출도 청신호 …'반도체 쏠림' 극복은 과제로 떠올라",
+      "url": "https://www.mk.co.kr/news/economy/12247820"
     },
     {
       "source": "매일경제 경제",
       "title": "[표] 외국환율고시표",
-      "url": "https://www.mk.co.kr/news/economy/12247191"
+      "url": "https://www.mk.co.kr/news/economy/12247809"
     },
     {
       "source": "매일경제 경제",
-      "title": "“내년 3월 전세만기인데 오늘 계약서 쓰라고?”…하루 차이로 대출 기준 갈려",
-      "url": "https://www.mk.co.kr/news/economy/12246999"
-    },
-    {
-      "source": "매일경제 경제",
-      "title": "서울경제진흥원 신임 대표에 이수연 서울시 경제실장",
-      "url": "https://www.mk.co.kr/news/business/12246865"
+      "title": "\"수출 호조땐 달러당 원화값 1200원대 갈듯\"",
+      "url": "https://www.mk.co.kr/news/economy/12247801"
     }
   ],
-  "formatted_text": "🔒 12월 31일 안전 관련 주요 뉴스\n\n✅경기도, 공공주택지구 지정 권한 330만㎡까지 확대 제안… 교통사업 예타 면제 추진\nhttps://www.safetynews.co.kr/news/articleView.html?idxno=252398\n\n✅[항공 안전 11부] 제주항공 참사 2년, 유가족은 아직 공항에 있다\nhttps://www.safety1stnews.com/news/articleView.html?idxno=8897\n\n✅국가공무원노조, 세종 이전 준비기간 2년 보장·이주지원비 3배 인상 요구\nhttps://www.safetynews.co.kr/news/articleView.html?idxno=252399\n\n💰 12월31일 경제 및 부동산, 시사 관련 주요 뉴스\n\n✅'전세의 월세화' 가속 … 서울 오피스텔 가격은 나홀로 상승\nhttps://www.mk.co.kr/news/economy/12247199\n\n✅[표] 외국환율고시표\nhttps://www.mk.co.kr/news/economy/12247191\n\n✅“내년 3월 전세만기인데 오늘 계약서 쓰라고?”…하루 차이로 대출 기준 갈려\nhttps://www.mk.co.kr/news/economy/12246999\n\n✅서울경제진흥원 신임 대표에 이수연 서울시 경제실장\nhttps://www.mk.co.kr/news/business/12246865"
+  "formatted_text": "🔒 1월 1일 안전 관련 주요 뉴스\n\n✅경기도, 공공주택지구 지정 권한 330만㎡까지 확대 제안… 교통사업 예타 면제 추진\nhttps://www.safetynews.co.kr/news/articleView.html?idxno=252398\n\n✅[항공 안전 11부] 제주항공 참사 2년, 유가족은 아직 공항에 있다\nhttps://www.safety1stnews.com/news/articleView.html?idxno=8897\n\n✅국가공무원노조, 세종 이전 준비기간 2년 보장·이주지원비 3배 인상 요구\nhttps://www.safetynews.co.kr/news/articleView.html?idxno=252399\n\n💰 1월1일 경제 및 부동산, 시사 관련 주요 뉴스\n\n✅작년 수출 1조1931억달러 '세계 4강'\nhttps://www.mk.co.kr/news/economy/12247849\n\n✅한국 올해 수출도 청신호 …'반도체 쏠림' 극복은 과제로 떠올라\nhttps://www.mk.co.kr/news/economy/12247820\n\n✅[표] 외국환율고시표\nhttps://www.mk.co.kr/news/economy/12247809\n\n✅\"수출 호조땐 달러당 원화값 1200원대 갈듯\"\nhttps://www.mk.co.kr/news/economy/12247801"
 }
