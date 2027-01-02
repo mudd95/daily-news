@@ -1,11 +1,11 @@
 {
-  "updated_at": "2027-01-01 18:41 KST",
-  "date_label": "1월 1일",
+  "updated_at": "2027-01-02 18:27 KST",
+  "date_label": "1월 2일",
   "safety": [
     {
       "source": "안전신문",
-      "title": "경기도, 공공주택지구 지정 권한 330만㎡까지 확대 제안… 교통사업 예타 면제 추진",
-      "url": "https://www.safetynews.co.kr/news/articleView.html?idxno=252398"
+      "title": "김영훈 노동장관 “노·사부터 국민까지 함께 안전한 일터 만들 것”",
+      "url": "https://www.safetynews.co.kr/news/articleView.html?idxno=252402"
     },
     {
       "source": "세이프티퍼스트뉴스",
@@ -14,11 +14,16 @@
     },
     {
       "source": "안전신문",
-      "title": "국가공무원노조, 세종 이전 준비기간 2년 보장·이주지원비 3배 인상 요구",
-      "url": "https://www.safetynews.co.kr/news/articleView.html?idxno=252399"
+      "title": "새해 첫날 해맞이 산행 10대 하산 중 추락 사망",
+      "url": "https://www.safetynews.co.kr/news/articleView.html?idxno=252403"
     }
   ],
   "econ": [
+    {
+      "source": "매일경제 경제",
+      "title": "[속보] 정부 “국제유가 급등시 휘발유 최고가격제 재도입 검토”",
+      "url": "https://www.mk.co.kr/news/economy/12248019"
+    },
     {
       "source": "매일경제 경제",
       "title": "작년 수출 1조1931억달러 '세계 4강'",
@@ -33,12 +38,7 @@
       "source": "매일경제 경제",
       "title": "[표] 외국환율고시표",
       "url": "https://www.mk.co.kr/news/economy/12247809"
-    },
-    {
-      "source": "매일경제 경제",
-      "title": "\"수출 호조땐 달러당 원화값 1200원대 갈듯\"",
-      "url": "https://www.mk.co.kr/news/economy/12247801"
     }
   ],
-  "formatted_text": "🔒 1월 1일 안전 관련 주요 뉴스\n\n✅경기도, 공공주택지구 지정 권한 330만㎡까지 확대 제안… 교통사업 예타 면제 추진\nhttps://www.safetynews.co.kr/news/articleView.html?idxno=252398\n\n✅[항공 안전 11부] 제주항공 참사 2년, 유가족은 아직 공항에 있다\nhttps://www.safety1stnews.com/news/articleView.html?idxno=8897\n\n✅국가공무원노조, 세종 이전 준비기간 2년 보장·이주지원비 3배 인상 요구\nhttps://www.safetynews.co.kr/news/articleView.html?idxno=252399\n\n💰 1월1일 경제 및 부동산, 시사 관련 주요 뉴스\n\n✅작년 수출 1조1931억달러 '세계 4강'\nhttps://www.mk.co.kr/news/economy/12247849\n\n✅한국 올해 수출도 청신호 …'반도체 쏠림' 극복은 과제로 떠올라\nhttps://www.mk.co.kr/news/economy/12247820\n\n✅[표] 외국환율고시표\nhttps://www.mk.co.kr/news/economy/12247809\n\n✅\"수출 호조땐 달러당 원화값 1200원대 갈듯\"\nhttps://www.mk.co.kr/news/economy/12247801"
+  "formatted_text": "🔒 1월 2일 안전 관련 주요 뉴스\n\n✅김영훈 노동장관 “노·사부터 국민까지 함께 안전한 일터 만들 것”\nhttps://www.safetynews.co.kr/news/articleView.html?idxno=252402\n\n✅[항공 안전 11부] 제주항공 참사 2년, 유가족은 아직 공항에 있다\nhttps://www.safety1stnews.com/news/articleView.html?idxno=8897\n\n✅새해 첫날 해맞이 산행 10대 하산 중 추락 사망\nhttps://www.safetynews.co.kr/news/articleView.html?idxno=252403\n\n💰 1월2일 경제 및 부동산, 시사 관련 주요 뉴스\n\n✅[속보] 정부 “국제유가 급등시 휘발유 최고가격제 재도입 검토”\nhttps://www.mk.co.kr/news/economy/12248019\n\n✅작년 수출 1조1931억달러 '세계 4강'\nhttps://www.mk.co.kr/news/economy/12247849\n\n✅한국 올해 수출도 청신호 …'반도체 쏠림' 극복은 과제로 떠올라\nhttps://www.mk.co.kr/news/economy/12247820\n\n✅[표] 외국환율고시표\nhttps://www.mk.co.kr/news/economy/12247809"
 }
